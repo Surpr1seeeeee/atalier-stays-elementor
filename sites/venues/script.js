@@ -24,7 +24,7 @@
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var data = new FormData(form);
-      var body = [
+      var englishBody = [
         "Private venue enquiry",
         "",
         "Name: " + data.get("name"),
@@ -36,10 +36,24 @@
         "",
         "Notes: " + (data.get("message") || "No additional notes")
       ].join("\n");
+      var russianBody = [
+        "Запрос по площадке для мероприятия",
+        "",
+        "Имя: " + data.get("name"),
+        "Электронная почта: " + data.get("email"),
+        "Событие: " + window.siteTranslate(data.get("occasion")),
+        "Дата / сезон: " + (data.get("date") || "Нужно обсудить"),
+        "Примерное число гостей: " + (data.get("guests") || "Нужно обсудить"),
+        "Осмотр площадки: " + (data.get("visit") || "Нужно обсудить"),
+        "",
+        "Примечания: " + (data.get("message") || "Нет дополнительных примечаний")
+      ].join("\n");
+      var russian = window.currentSiteLanguage && window.currentSiteLanguage() === "ru";
+      var body = russian ? russianBody : englishBody;
       var recipient = form.dataset.recipient || "hello@example.com";
-      var subject = "Rowan House enquiry — " + (data.get("occasion") || "Gathering");
+      var subject = (russian ? "Запрос The Rowan House — " : "Rowan House enquiry — ") + (data.get("occasion") || (russian ? "Мероприятие" : "Gathering"));
       var status = form.querySelector("[data-form-status]");
-      if (status) status.textContent = "Opening your email app with the enquiry details. No date is reserved yet.";
+      if (status) status.textContent = window.siteTranslate("Opening your email app with the enquiry details. No date is reserved yet.");
       location.href = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     });
   });

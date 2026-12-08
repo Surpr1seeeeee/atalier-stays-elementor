@@ -47,6 +47,17 @@
 
   var filter = document.getElementById("stay-filter");
   var resultCount = document.querySelector("[data-result-count]");
+  function setResultCount(count) {
+    if (!resultCount) return;
+    if (window.currentSiteLanguage && window.currentSiteLanguage() === "ru") {
+      resultCount.textContent = count + (count === 1 ? " вариант" : count < 5 ? " варианта" : " вариантов");
+    } else {
+      resultCount.textContent = count + (count === 1 ? " residence" : " residences");
+    }
+  }
+  document.addEventListener("site-language-change", function () {
+    setResultCount(document.querySelectorAll(".stay-card:not([hidden])").length);
+  });
   if (filter) {
     filter.addEventListener("change", function () {
       var visible = 0;
@@ -55,7 +66,7 @@
         card.hidden = !matches;
         if (matches) visible += 1;
       });
-      if (resultCount) resultCount.textContent = visible + (visible === 1 ? " residence" : " residences");
+      setResultCount(visible);
     });
   }
 
@@ -83,11 +94,11 @@
       var departure = String(data.get("departure") || "");
       var status = form.querySelector("[data-form-status]");
       if (arrival < today || departure <= arrival) {
-        if (status) status.textContent = "Please choose a future arrival date and a later departure date.";
+        if (status) status.textContent = window.siteTranslate("Please choose a future arrival date and a later departure date.");
         return;
       }
 
-      var message = [
+      var englishMessage = [
         "Stay enquiry",
         "",
         "Name: " + data.get("name"),
@@ -99,9 +110,23 @@
         "",
         "Message: " + (data.get("message") || "No additional message")
       ].join("\n");
-      var subject = "Apartment stay enquiry — " + (data.get("name") || "Guest");
+      var russianMessage = [
+        "Запрос по проживанию",
+        "",
+        "Имя: " + data.get("name"),
+        "Электронная почта: " + data.get("email"),
+        "Заезд: " + arrival,
+        "Выезд: " + departure,
+        "Гости: " + data.get("guests"),
+        "Апартаменты: " + (data.get("stay") || "Без предпочтений"),
+        "",
+        "Сообщение: " + (data.get("message") || "Без дополнительного сообщения")
+      ].join("\n");
+      var russian = window.currentSiteLanguage && window.currentSiteLanguage() === "ru";
+      var message = russian ? russianMessage : englishMessage;
+      var subject = (russian ? "Запрос об апартаментах — " : "Apartment stay enquiry — ") + (data.get("name") || (russian ? "Гость" : "Guest"));
       var recipient = form.dataset.recipient || "hello@example.com";
-      if (status) status.textContent = "Opening your email app with the enquiry. Send the draft to contact the property.";
+      if (status) status.textContent = window.siteTranslate("Opening your email app with the enquiry. Send the draft to contact the property.");
       location.href = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message);
     });
   });

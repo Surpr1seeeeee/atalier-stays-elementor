@@ -30,7 +30,7 @@
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var data = new FormData(form);
-      var message = [
+      var englishMessage = [
         "Cleaning quote request",
         "",
         "Name: " + data.get("name"),
@@ -42,10 +42,24 @@
         "",
         "Notes: " + (data.get("message") || "No additional notes")
       ].join("\n");
+      var russianMessage = [
+        "Запрос расчёта стоимости уборки",
+        "",
+        "Имя: " + data.get("name"),
+        "Электронная почта: " + data.get("email"),
+        "Услуга: " + window.siteTranslate(data.get("service")),
+        "Почтовый индекс: " + data.get("postcode"),
+        "Примерный размер: " + (data.get("size") ? window.siteTranslate(data.get("size")) : "Не указан"),
+        "Удобное время: " + (data.get("timing") ? window.siteTranslate(data.get("timing")) : "Можно согласовать"),
+        "",
+        "Примечания: " + (data.get("message") || "Нет дополнительных примечаний")
+      ].join("\n");
+      var russian = window.currentSiteLanguage && window.currentSiteLanguage() === "ru";
+      var message = russian ? russianMessage : englishMessage;
       var recipient = form.dataset.recipient || "hello@example.com";
-      var subject = "Cleaning quote request — " + (data.get("name") || "New enquiry");
+      var subject = (russian ? "Запрос расчёта уборки — " : "Cleaning quote request — ") + (data.get("name") || (russian ? "Новый запрос" : "New enquiry"));
       var status = form.querySelector("[data-form-status]");
-      if (status) status.textContent = "Opening your email app with the quote request. Send the draft to contact the cleaning team.";
+      if (status) status.textContent = window.siteTranslate("Opening your email app with the quote request. Send the draft to contact the cleaning team.");
       location.href = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message);
     });
   });

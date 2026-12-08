@@ -24,7 +24,7 @@
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var data = new FormData(form);
-      var body = [
+      var englishBody = [
         "Appointment request",
         "",
         "Name: " + data.get("name"),
@@ -34,10 +34,22 @@
         "",
         "Message: " + (data.get("message") || "No additional message")
       ].join("\n");
+      var russianBody = [
+        "Запрос на запись",
+        "",
+        "Имя: " + data.get("name"),
+        "Электронная почта: " + data.get("email"),
+        "Телефон: " + (data.get("phone") || "Не указан"),
+        "Тип визита: " + window.siteTranslate(data.get("visit")),
+        "",
+        "Сообщение: " + (data.get("message") || "Без дополнительного сообщения")
+      ].join("\n");
+      var russian = window.currentSiteLanguage && window.currentSiteLanguage() === "ru";
+      var body = russian ? russianBody : englishBody;
       var recipient = form.dataset.recipient || "hello@example.com";
-      var subject = "Appointment request — " + (data.get("name") || "New patient");
+      var subject = (russian ? "Запрос на запись — " : "Appointment request — ") + (data.get("name") || (russian ? "Новый пациент" : "New patient"));
       var status = form.querySelector("[data-form-status]");
-      if (status) status.textContent = "Opening your email app. Please do not include sensitive health information in this demo form.";
+      if (status) status.textContent = window.siteTranslate("Opening your email app. Please do not include sensitive health information in this demo form.");
       location.href = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
     });
   });

@@ -29,15 +29,21 @@ def build_portfolio() -> None:
             for path in sorted(site_dir.iterdir()):
                 if path.is_file():
                     add_file(archive, path, path.relative_to(ROOT))
+        add_file(archive, ROOT / "sites" / "language.js", Path("sites/language.js"))
 
 
 def build_site(site_name: str, archive_name: str) -> None:
     site_dir = ROOT / "sites" / site_name
     archive_path = DIST / f"{archive_name}.zip"
     with ZipFile(archive_path, "w", ZIP_DEFLATED) as archive:
-        for filename in ("index.html", "style.css", "script.js", "README.md"):
+        for filename in ("index.html", "style.css", "script.js", "translations.js", "README.md"):
             path = site_dir / filename
-            add_file(archive, path, Path(filename))
+            if filename == "index.html":
+                html = path.read_text().replace('src="../language.js"', 'src="language.js"')
+                archive.writestr(filename, html, compress_type=ZIP_DEFLATED)
+            else:
+                add_file(archive, path, Path(filename))
+        add_file(archive, ROOT / "sites" / "language.js", Path("language.js"))
         add_file(archive, ROOT / "LICENSE", Path("LICENSE"))
 
 
