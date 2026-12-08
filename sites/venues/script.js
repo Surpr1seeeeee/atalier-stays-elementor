@@ -48,10 +48,22 @@
         "",
         "Примечания: " + (data.get("message") || "Нет дополнительных примечаний")
       ].join("\n");
-      var russian = window.currentSiteLanguage && window.currentSiteLanguage() === "ru";
-      var body = russian ? russianBody : englishBody;
+      var ukrainianBody = [
+        "Запит щодо майданчика для події",
+        "",
+        "Ім'я: " + data.get("name"),
+        "Електронна пошта: " + data.get("email"),
+        "Подія: " + window.siteTranslate(data.get("occasion")),
+        "Дата / пора року: " + (data.get("date") || "Потрібно обговорити"),
+        "Приблизна кількість гостей: " + (data.get("guests") || "Потрібно обговорити"),
+        "Огляд майданчика: " + (data.get("visit") ? window.siteTranslate(data.get("visit")) : "Потрібно обговорити"),
+        "",
+        "Примітки: " + (data.get("message") || "Немає додаткових приміток")
+      ].join("\n");
+      var currentLanguage = window.currentSiteLanguage ? window.currentSiteLanguage() : "en";
+      var body = currentLanguage === "ru" ? russianBody : currentLanguage === "uk" ? ukrainianBody : englishBody;
       var recipient = form.dataset.recipient || "hello@example.com";
-      var subject = (russian ? "Запрос The Rowan House — " : "Rowan House enquiry — ") + (data.get("occasion") || (russian ? "Мероприятие" : "Gathering"));
+      var subject = (currentLanguage === "ru" ? "Запрос The Rowan House — " : currentLanguage === "uk" ? "Запит The Rowan House — " : "Rowan House enquiry — ") + (data.get("occasion") || (currentLanguage === "ru" ? "Мероприятие" : currentLanguage === "uk" ? "Подія" : "Gathering"));
       var status = form.querySelector("[data-form-status]");
       if (status) status.textContent = window.siteTranslate("Opening your email app with the enquiry details. No date is reserved yet.");
       location.href = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);

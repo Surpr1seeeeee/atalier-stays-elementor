@@ -1,7 +1,19 @@
 (function () {
   "use strict";
   var toggle = document.querySelector("[data-language-toggle]");
-  var translations = window.siteRussianTranslations || {};
+  var englishTranslations = window.siteRussianTranslations || {};
+  var languagePacks = {
+    en: {
+      title: englishTranslations.englishTitle,
+      englishTitle: englishTranslations.englishTitle,
+      description: englishTranslations.englishDescription,
+      englishDescription: englishTranslations.englishDescription,
+      strings: {},
+      attributes: {}
+    },
+    ru: englishTranslations,
+    uk: window.siteUkrainianTranslations || {}
+  };
   var textNodes = [];
   var attributes = ["alt", "aria-label", "placeholder"];
   var language = "en";
@@ -23,22 +35,24 @@
   collectText(document.body);
 
   function translateText(original, targetLanguage) {
-    var dictionary = translations.strings || {};
+    var dictionary = languagePacks[targetLanguage] && languagePacks[targetLanguage].strings;
     var value = original.trim();
-    var translated = targetLanguage === "ru" ? dictionary[value] : null;
-    if (targetLanguage !== "ru" || translated === undefined) return original;
+    var translated = dictionary && dictionary[value];
+    if (targetLanguage === "en" || !dictionary || translated === undefined) return original;
     return original.replace(value, translated);
   }
 
   window.siteTranslate = function (text) {
-    return language === "ru" && translations.strings ? translations.strings[text] || text : text;
+    var pack = languagePacks[language];
+    return pack && pack.strings && pack.strings[text] !== undefined ? pack.strings[text] : text;
   };
   window.currentSiteLanguage = function () {
     return language;
   };
 
   window.setSiteLanguage = function (targetLanguage) {
-    language = targetLanguage === "ru" ? "ru" : "en";
+    language = languagePacks[targetLanguage] ? targetLanguage : "en";
+    var translations = languagePacks[language] || {};
     document.documentElement.lang = language;
     textNodes.forEach(function (entry) {
       entry.node.nodeValue = translateText(entry.original, language);
@@ -51,21 +65,20 @@
           element.setAttribute("data-original-" + attribute, original);
         }
         if (original === null) return;
-        var translated = language === "ru" && translations.attributes
+        var translated = language !== "en" && translations.attributes
           ? translations.attributes[original]
           : null;
         element.setAttribute(attribute, translated || original);
       });
     });
-    if (translations.title) document.title = language === "ru" ? translations.title : translations.englishTitle;
+    if (translations.title) document.title = language === "en" ? translations.englishTitle : translations.title;
     var description = document.querySelector('meta[name="description"]');
     if (description && translations.description) {
-      description.content = language === "ru" ? translations.description : translations.englishDescription;
+      description.content = language === "en" ? translations.englishDescription : translations.description;
     }
     if (toggle) {
-      toggle.textContent = language === "ru" ? "EN" : "RU";
-      toggle.setAttribute("aria-label", language === "ru" ? "Переключить на английский" : "Switch to Russian");
-      toggle.setAttribute("aria-pressed", String(language === "ru"));
+      toggle.value = language;
+      toggle.setAttribute("aria-label", language === "uk" ? "Оберіть мову сайту" : language === "ru" ? "Выберите язык сайта" : "Choose the site language");
     }
     try {
       localStorage.setItem("fieldwork-language", language);
@@ -76,8 +89,8 @@
   };
 
   if (toggle) {
-    toggle.addEventListener("click", function () {
-      window.setSiteLanguage(language === "ru" ? "en" : "ru");
+    toggle.addEventListener("change", function () {
+      window.setSiteLanguage(toggle.value);
     });
   }
   window.setSiteLanguage(language);

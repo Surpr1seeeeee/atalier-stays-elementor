@@ -44,10 +44,20 @@
         "",
         "Сообщение: " + (data.get("message") || "Без дополнительного сообщения")
       ].join("\n");
-      var russian = window.currentSiteLanguage && window.currentSiteLanguage() === "ru";
-      var body = russian ? russianBody : englishBody;
+      var ukrainianBody = [
+        "Запит на запис",
+        "",
+        "Ім'я: " + data.get("name"),
+        "Електронна пошта: " + data.get("email"),
+        "Телефон: " + (data.get("phone") || "Не вказано"),
+        "Візит: " + window.siteTranslate(data.get("visit")),
+        "",
+        "Повідомлення: " + (data.get("message") || "Без додаткового повідомлення")
+      ].join("\n");
+      var currentLanguage = window.currentSiteLanguage ? window.currentSiteLanguage() : "en";
+      var body = currentLanguage === "ru" ? russianBody : currentLanguage === "uk" ? ukrainianBody : englishBody;
       var recipient = form.dataset.recipient || "hello@example.com";
-      var subject = (russian ? "Запрос на запись — " : "Appointment request — ") + (data.get("name") || (russian ? "Новый пациент" : "New patient"));
+      var subject = (currentLanguage === "ru" ? "Запрос на запись — " : currentLanguage === "uk" ? "Запит на запис — " : "Appointment request — ") + (data.get("name") || (currentLanguage === "ru" ? "Новый пациент" : currentLanguage === "uk" ? "Новий пацієнт" : "New patient"));
       var status = form.querySelector("[data-form-status]");
       if (status) status.textContent = window.siteTranslate("Opening your email app. Please do not include sensitive health information in this demo form.");
       location.href = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);

@@ -54,10 +54,22 @@
         "",
         "Примечания: " + (data.get("message") || "Нет дополнительных примечаний")
       ].join("\n");
-      var russian = window.currentSiteLanguage && window.currentSiteLanguage() === "ru";
-      var message = russian ? russianMessage : englishMessage;
+      var ukrainianMessage = [
+        "Запит кошторису на прибирання",
+        "",
+        "Ім'я: " + data.get("name"),
+        "Електронна пошта: " + data.get("email"),
+        "Послуга: " + window.siteTranslate(data.get("service")),
+        "Поштовий індекс: " + data.get("postcode"),
+        "Приблизний розмір: " + (data.get("size") ? window.siteTranslate(data.get("size")) : "Не вказано"),
+        "Зручний час: " + (data.get("timing") ? window.siteTranslate(data.get("timing")) : "Можна узгодити"),
+        "",
+        "Примітки: " + (data.get("message") || "Немає додаткових приміток")
+      ].join("\n");
+      var currentLanguage = window.currentSiteLanguage ? window.currentSiteLanguage() : "en";
+      var message = currentLanguage === "ru" ? russianMessage : currentLanguage === "uk" ? ukrainianMessage : englishMessage;
       var recipient = form.dataset.recipient || "hello@example.com";
-      var subject = (russian ? "Запрос расчёта уборки — " : "Cleaning quote request — ") + (data.get("name") || (russian ? "Новый запрос" : "New enquiry"));
+      var subject = (currentLanguage === "ru" ? "Запрос расчёта уборки — " : currentLanguage === "uk" ? "Запит кошторису прибирання — " : "Cleaning quote request — ") + (data.get("name") || (currentLanguage === "ru" ? "Новый запрос" : currentLanguage === "uk" ? "Новий запит" : "New enquiry"));
       var status = form.querySelector("[data-form-status]");
       if (status) status.textContent = window.siteTranslate("Opening your email app with the quote request. Send the draft to contact the cleaning team.");
       location.href = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message);

@@ -51,6 +51,8 @@
     if (!resultCount) return;
     if (window.currentSiteLanguage && window.currentSiteLanguage() === "ru") {
       resultCount.textContent = count + (count === 1 ? " вариант" : count < 5 ? " варианта" : " вариантов");
+    } else if (window.currentSiteLanguage && window.currentSiteLanguage() === "uk") {
+      resultCount.textContent = count + (count === 1 ? " варіант" : count < 5 ? " варіанти" : " варіантів");
     } else {
       resultCount.textContent = count + (count === 1 ? " residence" : " residences");
     }
@@ -122,9 +124,21 @@
         "",
         "Сообщение: " + (data.get("message") || "Без дополнительного сообщения")
       ].join("\n");
-      var russian = window.currentSiteLanguage && window.currentSiteLanguage() === "ru";
-      var message = russian ? russianMessage : englishMessage;
-      var subject = (russian ? "Запрос об апартаментах — " : "Apartment stay enquiry — ") + (data.get("name") || (russian ? "Гость" : "Guest"));
+      var ukrainianMessage = [
+        "Запит щодо проживання",
+        "",
+        "Ім'я: " + data.get("name"),
+        "Електронна пошта: " + data.get("email"),
+        "Заїзд: " + arrival,
+        "Виїзд: " + departure,
+        "Гості: " + data.get("guests"),
+        "Апартаменти: " + (data.get("stay") || "Без побажань"),
+        "",
+        "Повідомлення: " + (data.get("message") || "Без додаткового повідомлення")
+      ].join("\n");
+      var currentLanguage = window.currentSiteLanguage ? window.currentSiteLanguage() : "en";
+      var message = currentLanguage === "ru" ? russianMessage : currentLanguage === "uk" ? ukrainianMessage : englishMessage;
+      var subject = (currentLanguage === "ru" ? "Запрос об апартаментах — " : currentLanguage === "uk" ? "Запит щодо апартаментів — " : "Apartment stay enquiry — ") + (data.get("name") || (currentLanguage === "ru" ? "Гость" : currentLanguage === "uk" ? "Гість" : "Guest"));
       var recipient = form.dataset.recipient || "hello@example.com";
       if (status) status.textContent = window.siteTranslate("Opening your email app with the enquiry. Send the draft to contact the property.");
       location.href = "mailto:" + recipient + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(message);
