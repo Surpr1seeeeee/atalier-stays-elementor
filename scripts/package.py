@@ -1,39 +1,53 @@
 #!/usr/bin/env python3
-"""Create a flat ZIP archive that opens directly to index.html."""
+"""Build a portfolio archive and standalone archives for each demo site."""
 
 from pathlib import Path
-import sys
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "dist" / "atelier-stays-html.zip"
-FILES = (
-    "index.html",
-    "rooms.html",
-    "about.html",
-    "contact.html",
-    "style.css",
-    "README.md",
-    "LICENSE",
-    "script.js",
-)
+DIST = ROOT / "dist"
+SITES = {
+    "apartments": "hearth-and-key-apartments",
+    "cleaning": "goodwell-cleaning",
+    "venues": "rowan-house-venue",
+    "clinic": "stillwell-dental",
+}
 
 
-def main():
-    OUTPUT.parent.mkdir(exist_ok=True)
-    with ZipFile(OUTPUT, "w", ZIP_DEFLATED) as archive:
-        for relative_path in FILES:
-            path = ROOT / relative_path
-            if not path.is_file():
-                raise FileNotFoundError(f"Required site file is missing: {relative_path}")
-            archive.write(path, relative_path)
-    print(f"Built {OUTPUT.relative_to(ROOT)} ({OUTPUT.stat().st_size:,} bytes)")
+def add_file(archive: ZipFile, path: Path, archive_name: Path) -> None:
+    archive.write(path, archive_name.as_posix())
+
+
+def build_portfolio() -> None:
+    archive_path = DIST / "fieldwork-website-concepts.zip"
+    with ZipFile(archive_path, "w", ZIP_DEFLATED) as archive:
+        for path in (ROOT / "index.html", ROOT / "style.css", ROOT / "README.md", ROOT / "LICENSE"):
+            add_file(archive, path, path.relative_to(ROOT))
+        for site_name in SITES:
+            site_dir = ROOT / "sites" / site_name
+            for path in sorted(site_dir.iterdir()):
+                if path.is_file():
+                    add_file(archive, path, path.relative_to(ROOT))
+
+
+def build_site(site_name: str, archive_name: str) -> None:
+    site_dir = ROOT / "sites" / site_name
+    archive_path = DIST / f"{archive_name}.zip"
+    with ZipFile(archive_path, "w", ZIP_DEFLATED) as archive:
+        for filename in ("index.html", "style.css", "script.js", "README.md"):
+            path = site_dir / filename
+            add_file(archive, path, Path(filename))
+        add_file(archive, ROOT / "LICENSE", Path("LICENSE"))
+
+
+def main() -> None:
+    DIST.mkdir(exist_ok=True)
+    build_portfolio()
+    for site_name, archive_name in SITES.items():
+        build_site(site_name, archive_name)
+    print(f"Built {len(SITES) + 1} archives in {DIST.relative_to(ROOT)}/")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except (OSError, RuntimeError) as error:
-        print(f"Could not package site: {error}", file=sys.stderr)
-        sys.exit(1)
+    main()

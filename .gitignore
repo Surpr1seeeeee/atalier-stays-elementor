@@ -1,5 +1,10 @@
-/dist/
+/dist/*
 .DS_Store
 *.zip
 __pycache__/
 *.py[cod]
+!/dist/fieldwork-website-concepts.zip
+!/dist/hearth-and-key-apartments.zip
+!/dist/goodwell-cleaning.zip
+!/dist/rowan-house-venue.zip
+!/dist/stillwell-dental.zip
