@@ -1,0 +1,29 @@
+{
+  "version": "0.4",
+  "title": "Atelier Stays — Contact & Enquiry",
+  "type": "page",
+  "content": [
+    {
+      "id": "ascontact1",
+      "elType": "container",
+      "settings": { "content_width": "boxed", "boxed_width": { "unit": "px", "size": 1200 }, "flex_direction": "column", "justify_content": "center", "min_height": { "unit": "px", "size": 370 }, "padding": { "unit": "px", "top": "90", "right": "24", "bottom": "80", "left": "24", "isLinked": false }, "background_background": "classic", "background_color": "#F7F5F0" },
+      "elements": [
+        { "id": "ascontact2", "elType": "widget", "widgetType": "heading", "settings": { "title": "We’d love to hear from you.", "header_size": "h1" }, "elements": [] },
+        { "id": "ascontact3", "elType": "widget", "widgetType": "text-editor", "settings": { "editor": "<p>Planning a visit, travelling with a little one, or just want to know more? Tell us what you have in mind.</p>" }, "elements": [] }
+      ]
+    },
+    {
+      "id": "ascontact4",
+      "elType": "container",
+      "settings": { "content_width": "boxed", "boxed_width": { "unit": "px", "size": 1200 }, "padding": { "unit": "px", "top": "75", "right": "24", "bottom": "100", "left": "24", "isLinked": false }, "css_classes": "as-kit-contact" },
+      "elements": [
+        { "id": "ascontact5", "elType": "widget", "widgetType": "heading", "settings": { "title": "Ask about your stay", "header_size": "h2" }, "elements": [] },
+        { "id": "ascontact6", "elType": "widget", "widgetType": "text-editor", "settings": { "editor": "<p>Share your dates and we’ll reply personally with availability and rates. Sending this form is an enquiry only, not a reservation.</p>" }, "elements": [] },
+        { "id": "ascontact7", "elType": "widget", "widgetType": "shortcode", "settings": { "shortcode": "[atelier_stays_booking_form]" }, "elements": [] },
+        { "id": "ascontact8", "elType": "widget", "widgetType": "heading", "settings": { "title": "Visit us", "header_size": "h3" }, "elements": [] },
+        { "id": "ascontact9", "elType": "widget", "widgetType": "text-editor", "settings": { "editor": "<p>12 Garden Lane, London<br>hello@atelierstays.example<br>+44 (0)20 7946 0820</p>" }, "elements": [] }
+      ]
+    }
+  ],
+  "page_settings": []
+}
